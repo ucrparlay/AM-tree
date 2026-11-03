@@ -1,8 +1,11 @@
 #ifndef INCREMENTAL_MST_H_
 #define INCREMENTAL_MST_H_
 
+#include <limits>
 #include <optional>
 #include <string>
+
+inline constexpr int kMaxWeight = std::numeric_limits<int>::max();
 
 struct IncrementalMST {
   int n;

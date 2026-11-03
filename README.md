@@ -8,6 +8,8 @@ Persistent AM-tree supports the following operations:
 - `void Insert(int u, int v, int w, int ts)`: Insert an edge with timestamp `ts`. The give `ts` must be non-decreasing.
 - `std::optional<int> PathMax(int u, int v, int ts)`: Query the path-max at time `ts`.
 
+Edge weights must be strictly less than `INT_MAX`, which is reserved for the root's virtual edge weight.
+
 ## Requirements
 
 - CMake >= 3.18

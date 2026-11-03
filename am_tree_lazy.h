@@ -20,7 +20,7 @@ struct AMTreeLazy : public IncrementalMST {
 
   AMTreeLazy(int n) : IncrementalMST(n) {
     p.assign(n, -1);
-    t.assign(n, -1);
+    t.assign(n, kMaxWeight);
     s.assign(n, 1);
     idx.resize(n);
   }
@@ -30,6 +30,8 @@ struct AMTreeLazy : public IncrementalMST {
 #else
   void Insert(int u, int v, int w) {
 #endif  // PERSISTENT
+
+    assert(w < kMaxWeight);
 
 #ifdef PERSISTENT
     global_ts = ts;
@@ -72,20 +74,21 @@ struct AMTreeLazy : public IncrementalMST {
     for (;;) {
       if (x == y) break;
       if (s[x] > s[y]) std::swap(x, y);
-      if (t[x] == -1) break;
-      if (t[x] > max_t) {
+      if (p[x] == -1) break;
+      if (max_x == -1 || t[x] > max_t) {
         max_t = t[x];
         max_x = x;
       }
       x = p[x];
     }
     if (x == y) {
+      if (ts >= max_t) return;
       x = max_x;
       for (int y = p[x]; y != -1; y = p[y]) {
         s[y] -= s[x];
       }
       p[x] = -1;
-      t[x] = -1;
+      t[x] = kMaxWeight;
 #ifdef PERSISTENT
       add_idx(x, global_ts, p[x], t[x]);
 #endif
@@ -209,7 +212,7 @@ struct AMTreeLazy : public IncrementalMST {
   std::pair<int, int> get_pw(int u, int ti = -1) {
     auto it = std::upper_bound(idx[u].begin(), idx[u].end(), ti);
     if (it == idx[u].begin()) {
-      return {-1, -1};
+      return {-1, kMaxWeight};
     }
     --it;
     return {it->p, it->w};
